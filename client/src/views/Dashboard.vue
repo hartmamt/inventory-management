@@ -324,6 +324,10 @@ export default {
       if (selectedPeriod.value === 'all') {
         return monthlyGoal * 12 // $9,600,000 for the full year
       }
+      // Quarter selections ('Q3-2025') span three months, so the goal is 3 * monthly
+      if (String(selectedPeriod.value).startsWith('Q')) {
+        return monthlyGoal * 3 // $2,400,000
+      }
       return monthlyGoal // $800,000 for a single month
     })
 
