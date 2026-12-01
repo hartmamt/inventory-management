@@ -1,0 +1,100 @@
+/*
+ * Design tokens: the single source of truth for the visual system.
+ * Clean neutral SaaS on the app's existing slate palette, one blue accent.
+ * Every spacing/radius/type value in the redesigned CSS should come from here.
+ */
+:root {
+  /* Layout */
+  --sidebar-width: 240px;
+  --topbar-height: 56px;
+  --filterbar-height: 52px;
+  --content-max-width: 1400px;
+
+  /* Spacing: 4px base. Use only these. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Radius hierarchy: controls < cards < modals */
+  --radius-sm: 6px;
+  --radius-md: 8px;   /* controls */
+  --radius-lg: 12px;  /* cards */
+  --radius-xl: 16px;  /* modals */
+  --radius-full: 999px;
+
+  /* Shadows: overlays only (menus, modals, drawer). Borders separate everything else. */
+  --shadow-menu: 0 8px 24px rgba(15, 23, 42, 0.12), 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-modal: 0 24px 48px rgba(15, 23, 42, 0.18);
+  --shadow-drawer: 8px 0 32px rgba(15, 23, 42, 0.24);
+
+  /* Type */
+  --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 28px;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+
+  /* Neutrals (slate) */
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8fafc;
+  --color-surface-hover: #f1f5f9;
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+  --color-text: #0f172a;
+  --color-text-secondary: #334155;
+  --color-text-muted: #64748b;
+  --color-text-subtle: #94a3b8;
+
+  /* Sidebar */
+  --sidebar-bg: #0f172a;
+  --sidebar-text: #94a3b8;
+  --sidebar-text-active: #ffffff;
+  --sidebar-item-hover: rgba(255, 255, 255, 0.05);
+  --sidebar-item-active: rgba(255, 255, 255, 0.08);
+  --sidebar-section: #64748b;
+  --sidebar-border: rgba(255, 255, 255, 0.06);
+
+  /* One accent */
+  --color-accent: #2563eb;
+  --color-accent-hover: #1d4ed8;
+  --color-accent-soft: #eff6ff;
+
+  /* Status: soft background + strong text */
+  --color-success: #15803d;
+  --color-success-soft: #dcfce7;
+  --color-info: #1d4ed8;
+  --color-info-soft: #dbeafe;
+  --color-warning: #b45309;
+  --color-warning-soft: #fef3c7;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fee2e2;
+  --color-neutral-soft: #f1f5f9;
+
+  /* Chart series (fills) */
+  --chart-primary: #2563eb;
+  --chart-success: #16a34a;
+  --chart-warning: #d97706;
+  --chart-danger: #dc2626;
+  --chart-neutral: #94a3b8;
+  --chart-slate: #475569;
+  --chart-track: #f1f5f9;
+
+  /* Focus + controls */
+  --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.3);
+  --control-height: 36px;
+  --transition: 150ms ease;
+}

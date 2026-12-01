@@ -7,29 +7,29 @@
 
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
     <div v-else-if="error" class="error">{{ error }}</div>
-    <div v-else>
-      <div class="stats-grid">
-        <div class="stat-card success">
-          <div class="stat-label">{{ t('status.delivered') }}</div>
+    <div v-else class="page-stack">
+      <section class="stat-band" :aria-label="t('orders.title')">
+        <div class="stat-band-item">
+          <div class="stat-label"><span class="stat-dot success"></span>{{ t('status.delivered') }}</div>
           <div class="stat-value">{{ getOrdersByStatus('Delivered').length }}</div>
         </div>
-        <div class="stat-card info">
-          <div class="stat-label">{{ t('status.shipped') }}</div>
+        <div class="stat-band-item">
+          <div class="stat-label"><span class="stat-dot info"></span>{{ t('status.shipped') }}</div>
           <div class="stat-value">{{ getOrdersByStatus('Shipped').length }}</div>
         </div>
-        <div class="stat-card warning">
-          <div class="stat-label">{{ t('status.processing') }}</div>
+        <div class="stat-band-item">
+          <div class="stat-label"><span class="stat-dot warning"></span>{{ t('status.processing') }}</div>
           <div class="stat-value">{{ getOrdersByStatus('Processing').length }}</div>
         </div>
-        <div class="stat-card danger">
-          <div class="stat-label">{{ t('status.backordered') }}</div>
+        <div class="stat-band-item">
+          <div class="stat-label"><span class="stat-dot danger"></span>{{ t('status.backordered') }}</div>
           <div class="stat-value">{{ getOrdersByStatus('Backordered').length }}</div>
         </div>
-      </div>
+      </section>
 
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">{{ t('orders.submitted.title') }} ({{ restockOrders.length }})</h3>
+          <h3 class="card-title">{{ t('orders.submitted.title') }}<span class="card-count">{{ restockOrders.length }}</span></h3>
         </div>
         <div v-if="restockError" class="error">{{ restockError }}</div>
         <div v-else-if="restockOrders.length === 0" class="empty-state">{{ t('orders.submitted.empty') }}</div>
@@ -40,8 +40,8 @@
                 <th class="col-order-number">{{ t('orders.submitted.table.orderNumber') }}</th>
                 <th class="col-date">{{ t('orders.submitted.table.submittedDate') }}</th>
                 <th class="col-items">{{ t('orders.submitted.table.items') }}</th>
-                <th class="col-value">{{ t('orders.submitted.table.totalValue') }}</th>
-                <th class="col-lead-time">{{ t('orders.submitted.table.leadTime') }}</th>
+                <th class="col-value num">{{ t('orders.submitted.table.totalValue') }}</th>
+                <th class="col-lead-time num">{{ t('orders.submitted.table.leadTime') }}</th>
                 <th class="col-date">{{ t('orders.submitted.table.expectedDelivery') }}</th>
                 <th class="col-status">{{ t('orders.submitted.table.status') }}</th>
               </tr>
@@ -63,8 +63,8 @@
                     </div>
                   </details>
                 </td>
-                <td class="col-value"><strong>{{ formatMoney(order.total_value, 2) }}</strong></td>
-                <td class="col-lead-time">{{ t('orders.submitted.leadTimeDays', { days: order.lead_time_days }) }}</td>
+                <td class="col-value num"><strong>{{ formatMoney(order.total_value, 2) }}</strong></td>
+                <td class="col-lead-time num">{{ t('orders.submitted.leadTimeDays', { days: order.lead_time_days }) }}</td>
                 <td class="col-date">{{ formatDate(order.expected_delivery) }}</td>
                 <td class="col-status">
                   <span :class="['badge', getOrderStatusClass(order.status)]">
@@ -79,7 +79,7 @@
 
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">{{ t('orders.allOrders') }} ({{ orders.length }})</h3>
+          <h3 class="card-title">{{ t('orders.allOrders') }}<span class="card-count">{{ orders.length }}</span></h3>
         </div>
         <div class="table-container">
           <table class="orders-table">
@@ -91,7 +91,7 @@
                 <th class="col-status">{{ t('orders.table.status') }}</th>
                 <th class="col-date">{{ t('orders.table.orderDate') }}</th>
                 <th class="col-date">{{ t('orders.table.expectedDelivery') }}</th>
-                <th class="col-value">{{ t('orders.table.totalValue') }}</th>
+                <th class="col-value num">{{ t('orders.table.totalValue') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -118,7 +118,7 @@
                 </td>
                 <td class="col-date">{{ formatDate(order.order_date) }}</td>
                 <td class="col-date">{{ formatDate(order.expected_delivery) }}</td>
-                <td class="col-value"><strong>{{ currencySymbol }}{{ order.total_value.toLocaleString() }}</strong></td>
+                <td class="col-value num"><strong>{{ currencySymbol }}{{ order.total_value.toLocaleString() }}</strong></td>
               </tr>
             </tbody>
           </table>
@@ -248,60 +248,35 @@ export default {
 </script>
 
 <style scoped>
-/* Fixed table layout to prevent column shifting */
+/* Fixed table layout keeps columns from shifting when an items row expands */
 .orders-table {
   table-layout: fixed;
-  width: 100%;
+  min-width: 960px;
 }
 
-/* Column widths */
-.col-order-number {
-  width: 130px;
+.col-order-number { width: 140px; }
+.col-customer { width: 200px; }
+.col-items { width: 220px; }
+.col-status { width: 128px; }
+.col-date { width: 136px; }
+.col-value { width: 128px; }
+.col-lead-time { width: 104px; }
+
+.card-header + .error {
+  margin-bottom: 0;
 }
 
-.col-customer {
-  width: 180px;
-}
-
-.col-items {
-  width: 200px;
-}
-
-.col-status {
-  width: 130px;
-}
-
-.col-date {
-  width: 140px;
-}
-
-.col-value {
-  width: 120px;
-}
-
-.col-lead-time {
-  width: 110px;
-}
-
-.empty-state {
-  text-align: center;
-  padding: 1.5rem;
-  color: #64748b;
-  font-size: 0.938rem;
-}
-
-/* Items details styling */
-.items-details {
-  position: relative;
-}
-
+/* Item lists expand inline inside the cell, so the scrolling table never clips them */
 .items-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   cursor: pointer;
-  color: #3b82f6;
-  font-weight: 500;
+  color: var(--color-accent);
+  font-weight: var(--weight-medium);
   list-style: none;
   user-select: none;
-  display: inline-block;
+  border-radius: var(--radius-sm);
 }
 
 .items-summary::-webkit-details-marker {
@@ -309,58 +284,51 @@ export default {
 }
 
 .items-summary::before {
-  content: '▶';
-  display: inline-block;
-  margin-right: 0.375rem;
-  font-size: 0.75rem;
-  transition: transform 0.2s;
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  margin-right: var(--space-1);
+  transition: transform var(--transition);
 }
 
 .items-details[open] .items-summary::before {
-  transform: rotate(90deg);
+  transform: rotate(45deg) translate(-1px, -1px);
 }
 
 .items-summary:hover {
-  color: #2563eb;
-  text-decoration: underline;
+  color: var(--color-accent-hover);
 }
 
-/* Dropdown container */
 .items-dropdown {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  margin-top: 0.5rem;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  padding: 0.75rem;
-  z-index: 10;
-  min-width: 300px;
-  max-width: 400px;
+  margin-top: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
 }
 
 .item-entry {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.5rem;
-  border-bottom: 1px solid #f1f5f9;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
 }
 
-.item-entry:last-child {
-  border-bottom: none;
+.item-entry + .item-entry {
+  border-top: 1px solid var(--color-border);
 }
 
 .item-name {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: #0f172a;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-text);
 }
 
 .item-meta {
-  font-size: 0.813rem;
-  color: #64748b;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
 }
 </style>

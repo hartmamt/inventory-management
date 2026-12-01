@@ -8,7 +8,18 @@ export default {
     demandForecast: '需要予測',
     restocking: '補充発注',
     companyName: '触媒コンポーネンツ',
-    subtitle: '在庫管理システム'
+    subtitle: '在庫管理システム',
+    reports: 'レポート',
+    sections: {
+      operations: '業務',
+      planning: '計画'
+    },
+    aria: {
+      main: 'メイン',
+      sidebar: 'サイドバー',
+      openMenu: 'ナビゲーションを開く',
+      closeMenu: 'ナビゲーションを閉じる'
+    }
   },
 
   // Dashboard
@@ -23,7 +34,8 @@ export default {
       revenueYTD: '収益（注文）年初来',
       revenueMTD: '収益（注文）月初来',
       avgProcessingTime: '平均処理時間（日）',
-      goal: '目標'
+      goal: '目標',
+      belowReorderPoint: '発注点以下'
     },
     summary: {
       title: '概要'

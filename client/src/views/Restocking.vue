@@ -7,7 +7,7 @@
 
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
     <div v-else-if="error" class="error">{{ error }}</div>
-    <div v-else>
+    <div v-else class="page-stack">
       <div class="card">
         <div class="card-header">
           <h3 class="card-title">{{ t('restocking.budgetTitle') }}</h3>
@@ -29,24 +29,24 @@
         <p class="budget-hint">{{ t('restocking.budgetHint') }}</p>
       </div>
 
-      <div class="stats-grid">
-        <div class="stat-card">
+      <section class="stat-band" :aria-label="t('restocking.title')">
+        <div class="stat-band-item">
           <div class="stat-label">{{ t('restocking.stats.budget') }}</div>
           <div class="stat-value">{{ formatMoney(budget) }}</div>
         </div>
-        <div class="stat-card info">
+        <div class="stat-band-item">
           <div class="stat-label">{{ t('restocking.stats.recommendedTotal') }}</div>
           <div class="stat-value">{{ formatMoney(totalCost) }}</div>
         </div>
-        <div class="stat-card success">
+        <div class="stat-band-item">
           <div class="stat-label">{{ t('restocking.stats.remainingBudget') }}</div>
           <div class="stat-value">{{ formatMoney(remainingBudget) }}</div>
         </div>
-        <div class="stat-card warning">
+        <div class="stat-band-item">
           <div class="stat-label">{{ t('restocking.stats.itemsToRestock') }}</div>
           <div class="stat-value">{{ lines.length }}</div>
         </div>
-      </div>
+      </section>
 
       <div v-if="orderResult" class="success-banner">
         <div>
@@ -55,18 +55,18 @@
             {{ t('restocking.orderLeadTime', { days: orderResult.lead_time_days, date: formatDate(orderResult.expected_delivery) }) }}
           </div>
         </div>
-        <router-link to="/orders" class="banner-link">{{ t('restocking.viewOrders') }}</router-link>
+        <router-link to="/orders" class="btn btn-secondary banner-link">{{ t('restocking.viewOrders') }}</router-link>
       </div>
       <div v-if="submitError" class="error">{{ submitError }}</div>
 
       <div class="card">
         <div class="card-header">
           <h3 class="card-title">
-            {{ t('restocking.recommendations') }} ({{ lines.length }})
+            {{ t('restocking.recommendations') }}<span class="card-count">{{ lines.length }}</span>
             <span v-if="fetching" class="updating">{{ t('restocking.updating') }}</span>
           </h3>
           <button
-            class="place-order-btn"
+            class="btn btn-primary place-order-btn"
             :disabled="!canSubmit"
             @click="placeOrder"
           >
@@ -283,93 +283,63 @@ export default {
 
 <style scoped>
 .budget-value {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #0f172a;
-  letter-spacing: -0.025em;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
 }
 
 .budget-slider {
   width: 100%;
-  accent-color: #0f172a;
+  accent-color: var(--color-accent);
   cursor: pointer;
 }
 
 .slider-scale {
   display: flex;
   justify-content: space-between;
-  font-size: 0.75rem;
-  color: #64748b;
-  margin-top: 0.25rem;
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .budget-hint {
-  font-size: 0.813rem;
-  color: #64748b;
-  margin-top: 0.75rem;
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
 }
 
 .updating {
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: #64748b;
-  margin-left: 0.5rem;
-}
-
-.place-order-btn {
-  background: #0f172a;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  padding: 0.5rem 1rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.place-order-btn:hover:not(:disabled) {
-  background: #334155;
-}
-
-.place-order-btn:disabled {
-  background: #cbd5e1;
-  cursor: not-allowed;
+  margin-left: var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-muted);
 }
 
 .success-banner {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 1rem;
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
-  color: #065f46;
-  padding: 1rem;
-  border-radius: 8px;
-  margin-bottom: 1.25rem;
-  font-size: 0.938rem;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-success-soft);
+  border: 1px solid #bbf7d0;
+  border-radius: var(--radius-lg);
+  color: var(--color-success);
+}
+
+.success-banner strong {
+  font-weight: var(--weight-semibold);
 }
 
 .success-detail {
-  font-size: 0.875rem;
-  margin-top: 0.25rem;
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
 }
 
 .banner-link {
-  color: #065f46;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.empty-state {
-  text-align: center;
-  padding: 2rem;
-  color: #64748b;
-  font-size: 0.938rem;
-}
-
-.num {
-  text-align: right;
+  color: var(--color-text);
 }
 </style>
