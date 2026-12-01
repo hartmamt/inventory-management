@@ -377,6 +377,47 @@ export default {
     selectLanguage: '言語を選択'
   },
 
+  // Reports
+  reports: {
+    title: 'パフォーマンスレポート',
+    description: '四半期ごとの業績指標と月次トレンドを確認できます',
+    loading: 'レポートを読み込み中...',
+    error: 'レポートの読み込みに失敗しました。もう一度お試しください。',
+    empty: '現在のフィルター条件に一致するレポートデータはありません。',
+    na: '該当なし',
+    summaryLabel: 'サマリー',
+    monthLabel: '{year}年{month}',
+    kpi: {
+      totalRevenue: '総売上（年初来）',
+      avgMonthlyRevenue: '月平均売上',
+      totalOrders: '総注文数（年初来）',
+      bestQuarter: '最高業績の四半期'
+    },
+    quarterly: {
+      title: '四半期別パフォーマンス',
+      table: {
+        quarter: '四半期',
+        totalOrders: '総注文数',
+        totalRevenue: '総売上',
+        avgOrderValue: '平均注文額',
+        fulfillmentRate: '出荷達成率'
+      }
+    },
+    trend: {
+      title: '月次売上トレンド'
+    },
+    mom: {
+      title: '前月比分析',
+      table: {
+        month: '月',
+        orders: '注文数',
+        revenue: '売上',
+        change: '増減額',
+        growthRate: '成長率'
+      }
+    }
+  },
+
   // Common
   common: {
     loading: '読み込み中...',

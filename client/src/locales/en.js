@@ -377,6 +377,47 @@ export default {
     selectLanguage: 'Select Language'
   },
 
+  // Reports
+  reports: {
+    title: 'Performance reports',
+    description: 'View quarterly performance metrics and monthly trends',
+    loading: 'Loading reports...',
+    error: 'Failed to load reports. Please try again.',
+    empty: 'No report data matches the current filters.',
+    na: 'N/A',
+    summaryLabel: 'Summary',
+    monthLabel: '{month} {year}',
+    kpi: {
+      totalRevenue: 'Total revenue (YTD)',
+      avgMonthlyRevenue: 'Avg monthly revenue',
+      totalOrders: 'Total orders (YTD)',
+      bestQuarter: 'Best performing quarter'
+    },
+    quarterly: {
+      title: 'Quarterly performance',
+      table: {
+        quarter: 'Quarter',
+        totalOrders: 'Total orders',
+        totalRevenue: 'Total revenue',
+        avgOrderValue: 'Avg order value',
+        fulfillmentRate: 'Fulfillment rate'
+      }
+    },
+    trend: {
+      title: 'Monthly revenue trend'
+    },
+    mom: {
+      title: 'Month-over-month analysis',
+      table: {
+        month: 'Month',
+        orders: 'Orders',
+        revenue: 'Revenue',
+        change: 'Change',
+        growthRate: 'Growth rate'
+      }
+    }
+  },
+
   // Common
   common: {
     loading: 'Loading...',
