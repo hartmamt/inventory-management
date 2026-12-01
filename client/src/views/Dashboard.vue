@@ -4,7 +4,7 @@
       <h2>{{ t('dashboard.title') }}</h2>
     </div>
 
-    <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
+    <SkeletonLoader v-if="loading" variant="dashboard" :label="t('common.loading')" />
     <div v-else-if="error" class="error">{{ error }}</div>
     <div v-else class="page-stack">
       <!-- Key performance indicators: one segmented summary band -->
@@ -275,6 +275,7 @@
 </template>
 
 <script>
+import SkeletonLoader from '../components/SkeletonLoader.vue'
 import { ref, onMounted, computed, watch } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
@@ -286,6 +287,7 @@ import BacklogDetailModal from '../components/BacklogDetailModal.vue'
 export default {
   name: 'Dashboard',
   components: {
+    SkeletonLoader,
     ProductDetailModal,
     BacklogDetailModal,
   },

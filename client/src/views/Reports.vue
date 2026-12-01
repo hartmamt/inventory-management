@@ -5,7 +5,7 @@
       <p>{{ t('reports.description') }}</p>
     </div>
 
-    <div v-if="loading" class="loading">{{ t('reports.loading') }}</div>
+    <SkeletonLoader v-if="loading" variant="dashboard" :label="t('reports.loading')" />
     <div v-else-if="error" class="error">{{ error }}</div>
     <div v-else-if="isEmpty" class="card">
       <div class="empty-state">{{ t('reports.empty') }}</div>
@@ -130,6 +130,7 @@
 </template>
 
 <script>
+import SkeletonLoader from '../components/SkeletonLoader.vue'
 import { ref, computed, watch, onMounted } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
@@ -140,6 +141,7 @@ const MONTH_KEYS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep
 const MAX_BAR_HEIGHT = 200
 
 export default {
+  components: { SkeletonLoader },
   name: 'Reports',
   setup() {
     const { t, currentLocale, currentCurrency } = useI18n()

@@ -570,3 +570,27 @@ td.num {
   .modal-footer { padding: var(--space-3) var(--space-4); }
   .info-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- Page transitions (router-view) ---------- */
+.page-enter-active {
+  transition: opacity 180ms ease-out, transform 180ms ease-out;
+}
+.page-leave-active {
+  transition: opacity 120ms ease-out, transform 120ms ease-out;
+}
+.page-enter-from,
+.page-leave-to {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter-active,
+  .page-leave-active {
+    transition: none;
+  }
+  .page-enter-from,
+  .page-leave-to {
+    transform: none;
+  }
+}

@@ -5,7 +5,7 @@
       <p>{{ t('orders.description') }}</p>
     </div>
 
-    <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
+    <SkeletonLoader v-if="loading" variant="table" :label="t('common.loading')" />
     <div v-else-if="error" class="error">{{ error }}</div>
     <div v-else class="page-stack">
       <section class="stat-band" :aria-label="t('orders.title')">
@@ -129,6 +129,7 @@
 </template>
 
 <script>
+import SkeletonLoader from '../components/SkeletonLoader.vue'
 import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
@@ -136,6 +137,7 @@ import { useI18n } from '../composables/useI18n'
 import { formatCurrencyWithDecimals } from '../utils/currency'
 
 export default {
+  components: { SkeletonLoader },
   name: 'Orders',
   setup() {
     const { t, currentCurrency, translateProductName, translateCustomerName } = useI18n()

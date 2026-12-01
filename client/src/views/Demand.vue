@@ -5,7 +5,7 @@
       <p>{{ t('demand.description') }}</p>
     </div>
 
-    <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
+    <SkeletonLoader v-if="loading" variant="dashboard" :label="t('common.loading')" />
     <div v-else-if="error" class="error">{{ error }}</div>
     <div v-else class="page-stack">
       <div class="demand-trend-cards">
@@ -102,12 +102,14 @@
 </template>
 
 <script>
+import SkeletonLoader from '../components/SkeletonLoader.vue'
 import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
 
 export default {
+  components: { SkeletonLoader },
   name: 'Demand',
   setup() {
     const { t } = useI18n()

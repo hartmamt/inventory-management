@@ -5,7 +5,7 @@
       <p>{{ t('restocking.description') }}</p>
     </div>
 
-    <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
+    <SkeletonLoader v-if="loading" variant="table" :label="t('common.loading')" />
     <div v-else-if="error" class="error">{{ error }}</div>
     <div v-else class="page-stack">
       <div class="card">
@@ -111,6 +111,7 @@
 </template>
 
 <script>
+import SkeletonLoader from '../components/SkeletonLoader.vue'
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { api } from '../api'
 import { useI18n } from '../composables/useI18n'
@@ -120,6 +121,7 @@ const SLIDER_STEP = 100
 const FETCH_DEBOUNCE_MS = 250
 
 export default {
+  components: { SkeletonLoader },
   name: 'Restocking',
   setup() {
     const { t, currentCurrency, currentLocale, translateProductName } = useI18n()

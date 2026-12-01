@@ -5,7 +5,7 @@
       <p>{{ t('inventory.description') }}</p>
     </div>
 
-    <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
+    <SkeletonLoader v-if="loading" variant="table" :label="t('common.loading')" />
     <div v-else-if="error" class="error">{{ error }}</div>
     <div v-else>
       <div class="card">
@@ -87,6 +87,7 @@
 </template>
 
 <script>
+import SkeletonLoader from '../components/SkeletonLoader.vue'
 import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
@@ -96,6 +97,7 @@ import InventoryDetailModal from '../components/InventoryDetailModal.vue'
 export default {
   name: 'Inventory',
   components: {
+    SkeletonLoader,
     InventoryDetailModal
   },
   setup() {
