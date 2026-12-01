@@ -51,6 +51,52 @@
         </div>
       </section>
 
+      <!-- Needs attention: low stock, overdue orders, demand spikes, sorted by severity -->
+      <section class="card attention-card" :aria-label="t('dashboard.attention.title')">
+        <div class="card-header">
+          <h3 class="card-title">{{ t('dashboard.attention.title') }}<span class="card-count">{{ attentionItems.length }}</span></h3>
+          <div class="attention-types">
+            <router-link
+              v-for="type in attentionTypes"
+              :key="type.key"
+              :to="type.route"
+              class="attention-type"
+              :title="t('dashboard.attention.viewAll')"
+            >
+              <span :class="['attention-dot', type.key]"></span>
+              {{ t(`dashboard.attention.types.${type.key}`) }}
+              <strong>{{ type.count }}</strong>
+              <span class="attention-view-all">{{ t('dashboard.attention.viewAll') }}</span>
+            </router-link>
+          </div>
+        </div>
+
+        <div v-if="attentionItems.length === 0" class="empty-state attention-empty">
+          {{ t('dashboard.attention.empty') }}
+        </div>
+        <ul v-else class="attention-list">
+          <li v-for="item in visibleAttentionItems" :key="item.id" class="attention-row">
+            <span :class="['badge', item.severity === 'critical' ? 'danger' : item.severity === 'high' ? 'warning' : 'info']">
+              {{ t(`dashboard.attention.severity.${item.severity}`) }}
+            </span>
+            <div class="attention-main">
+              <div class="attention-title">
+                <span class="attention-kind">{{ t(`dashboard.attention.types.${item.type}`) }}</span>
+                <strong>{{ item.title }}</strong>
+                <span class="attention-sub">{{ item.subtitle }}</span>
+              </div>
+              <div class="attention-reason">{{ item.reason }}</div>
+            </div>
+            <router-link :to="item.route" class="btn btn-sm btn-secondary attention-action">
+              {{ item.action }}
+            </router-link>
+          </li>
+        </ul>
+        <div v-if="attentionItems.length > visibleAttentionItems.length" class="attention-more">
+          {{ t('dashboard.attention.showingTop', { shown: visibleAttentionItems.length, total: attentionItems.length }) }}
+        </div>
+      </section>
+
       <!-- Charts Grid -->
       <div class="charts-grid">
         <!-- Order Health Dashboard -->
@@ -536,22 +582,147 @@ export default {
       return allBacklogItems.value.filter(b => validSkus.has(b.item_sku))
     })
 
+    // ---------- Needs attention queue ----------
+    const demandForecasts = ref([])
+    const ATTENTION_LIMIT = 8
+    const SPIKE_THRESHOLD = 0.2 // forecast must be at least 20% above current demand
+    const SEVERITY_RANK = { critical: 3, high: 2, medium: 1 }
+    const DAY_MS = 1000 * 60 * 60 * 24
+
+    // The mock data covers 2025 only, while the real clock is later, so "now" would
+    // flag every open order as overdue. Use the latest order_date in the loaded data
+    // as the reference "today" instead; it tracks the data set rather than the clock.
+    const referenceDate = computed(() => {
+      let latest = null
+      allOrders.value.forEach(o => {
+        const d = new Date(o.order_date)
+        if (!isNaN(d.getTime()) && (!latest || d > latest)) latest = d
+      })
+      return latest || new Date()
+    })
+
+    const lowStockAttention = computed(() => {
+      return inventoryItems.value
+        .filter(i => i.quantity_on_hand <= i.reorder_point)
+        .map(i => {
+          // ratio 0 = out of stock, 1 = exactly at reorder point
+          const ratio = i.reorder_point > 0 ? i.quantity_on_hand / i.reorder_point : 0
+          const severity = i.quantity_on_hand === 0 || ratio <= 0.25 ? 'critical' : ratio <= 0.6 ? 'high' : 'medium'
+          return {
+            id: `low-${i.id}`,
+            type: 'lowStock',
+            severity,
+            score: 1 - ratio,
+            title: translateProductName(i.name),
+            subtitle: `${i.sku} · ${translateWarehouse(i.warehouse)}`,
+            reason: t('dashboard.attention.reasons.lowStock', { onHand: i.quantity_on_hand, reorder: i.reorder_point }),
+            action: t('dashboard.attention.actions.restock'),
+            route: '/restocking'
+          }
+        })
+    })
+
+    const overdueAttention = computed(() => {
+      const refDate = referenceDate.value
+      return allOrders.value
+        .filter(o => o.status !== 'Delivered')
+        .map(o => {
+          const expected = new Date(o.expected_delivery)
+          if (isNaN(expected.getTime())) return null
+          const daysLate = Math.floor((refDate - expected) / DAY_MS)
+          if (daysLate <= 0) return null
+          const severity = daysLate > 30 ? 'critical' : daysLate > 7 ? 'high' : 'medium'
+          return {
+            id: `overdue-${o.id}`,
+            type: 'overdue',
+            severity,
+            score: daysLate,
+            title: o.order_number,
+            subtitle: o.customer,
+            reason: t('dashboard.attention.reasons.overdue', { days: daysLate, status: t(`status.${o.status.toLowerCase()}`) }),
+            action: t('dashboard.attention.actions.viewOrder'),
+            route: '/orders'
+          }
+        })
+        .filter(Boolean)
+    })
+
+    const spikeAttention = computed(() => {
+      // Demand has no server-side filters; mirror the backlog approach and limit to
+      // SKUs in the (warehouse/category filtered) inventory when a filter is active.
+      const filtered = selectedLocation.value !== 'all' || selectedCategory.value !== 'all'
+      const validSkus = new Set(inventoryItems.value.map(i => i.sku))
+      return demandForecasts.value
+        .filter(d => !filtered || validSkus.has(d.item_sku))
+        .filter(d => d.trend === 'increasing' && d.current_demand > 0)
+        .map(d => ({ d, growth: (d.forecasted_demand - d.current_demand) / d.current_demand }))
+        .filter(({ growth }) => growth >= SPIKE_THRESHOLD)
+        .map(({ d, growth }) => ({
+          id: `spike-${d.id}`,
+          type: 'spike',
+          severity: growth >= 0.75 ? 'critical' : growth >= 0.4 ? 'high' : 'medium',
+          score: growth,
+          title: translateProductName(d.item_name),
+          subtitle: d.item_sku,
+          reason: t('dashboard.attention.reasons.spike', { pct: Math.round(growth * 100), current: d.current_demand, forecast: d.forecasted_demand }),
+          action: t('dashboard.attention.actions.planDemand'),
+          route: '/demand'
+        }))
+    })
+
+    // Sort by severity tier, then by the type-specific score (bigger = worse) within a tier.
+    // Scores are on different scales per type, so they only break ties inside a type;
+    // type order (low stock, overdue, spike) breaks remaining ties for stable output.
+    const attentionItems = computed(() => {
+      const typeOrder = { lowStock: 0, overdue: 1, spike: 2 }
+      return [...lowStockAttention.value, ...overdueAttention.value, ...spikeAttention.value]
+        .sort((a, b) =>
+          SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity] ||
+          typeOrder[a.type] - typeOrder[b.type] ||
+          b.score - a.score
+        )
+    })
+
+    // Round-robin the top of the list across types so one noisy type (e.g. many
+    // overdue orders) cannot crowd the others out of the capped view.
+    const visibleAttentionItems = computed(() => {
+      const byType = { lowStock: [], overdue: [], spike: [] }
+      attentionItems.value.forEach(i => byType[i.type].push(i))
+      const picked = []
+      while (picked.length < ATTENTION_LIMIT && Object.values(byType).some(l => l.length)) {
+        for (const list of Object.values(byType)) {
+          if (list.length && picked.length < ATTENTION_LIMIT) picked.push(list.shift())
+        }
+      }
+      return picked.sort((a, b) =>
+        SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity] || b.score - a.score
+      )
+    })
+
+    const attentionTypes = computed(() => [
+      { key: 'lowStock', count: lowStockAttention.value.length, route: '/restocking' },
+      { key: 'overdue', count: overdueAttention.value.length, route: '/orders' },
+      { key: 'spike', count: spikeAttention.value.length, route: '/demand' }
+    ])
+
     const loadData = async () => {
       try {
         loading.value = true
         const filters = getCurrentFilters()
 
-        const [summaryData, ordersData, inventoryData, backlogData] = await Promise.all([
+        const [summaryData, ordersData, inventoryData, backlogData, demandData] = await Promise.all([
           api.getDashboardSummary(filters),
           api.getOrders(filters),
           api.getInventory(filters),
-          api.getBacklog()
+          api.getBacklog(),
+          api.getDemandForecasts()
         ])
 
         summary.value = summaryData
         allOrders.value = ordersData
         inventoryItems.value = inventoryData
         allBacklogItems.value = backlogData
+        demandForecasts.value = demandData
       } catch (err) {
         error.value = 'Failed to load dashboard data: ' + err.message
       } finally {
@@ -672,6 +843,9 @@ export default {
       maxOrderCount,
       topProducts,
       backlogItems,
+      attentionItems,
+      visibleAttentionItems,
+      attentionTypes,
       calculatePercentage,
       getCircleSegment,
       getStockBadge,
@@ -705,6 +879,105 @@ export default {
 </script>
 
 <style scoped>
+/* ---------- Needs attention queue ---------- */
+.attention-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.attention-type {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: background var(--transition), border-color var(--transition);
+}
+.attention-type:hover {
+  background: var(--color-surface-hover);
+  border-color: var(--color-border-strong);
+}
+.attention-type strong {
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+.attention-view-all {
+  color: var(--color-accent);
+  font-size: var(--text-xs);
+}
+.attention-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+.attention-dot.lowStock { background: var(--color-warning); }
+.attention-dot.overdue { background: var(--color-danger); }
+.attention-dot.spike { background: var(--color-info); }
+
+.attention-list {
+  list-style: none;
+  margin: 0 calc(-1 * var(--space-5));
+  padding: 0;
+  border-top: 1px solid var(--color-border);
+}
+.attention-row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
+.attention-row:last-child { border-bottom: none; }
+.attention-row .badge { justify-self: start; }
+.attention-main { min-width: 0; }
+.attention-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--text-base);
+  color: var(--color-text);
+}
+.attention-kind {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+.attention-sub {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.attention-reason {
+  margin-top: 2px;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+.attention-more {
+  padding-top: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  border-top: 1px solid var(--color-border);
+  margin: 0 calc(-1 * var(--space-5));
+  padding-left: var(--space-5);
+}
+.attention-empty { padding: var(--space-6) var(--space-4); }
+
+@media (max-width: 640px) {
+  .attention-row {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+  }
+  .attention-action { justify-self: start; }
+}
+
 /*
  * KPI band: each segment is a 4-row subgrid (label, value, goal, bar), so values
  * and goal bars line up across segments even when one label wraps to two lines.
