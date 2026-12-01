@@ -41,11 +41,29 @@ export function useCommandPalette() {
   // Each line: { text, kind } where kind is 'out' | 'ok' | 'warn' | 'err' | 'dim'
   const out = (text, kind = 'out') => ({ text, kind })
 
+  // Plain-language filtering (shared parser with the filter bar). Used as the fallback for
+  // any input that isn't a command, and by `filter <free text>`.
+  const runPlainLanguage = (text) => {
+    const { filters: parsed, unrecognized } = filters.applyFilterQuery(text)
+    if (!Object.keys(parsed).length) return null
+    const lines = [out(t('palette.nl.applied'), 'ok')]
+    const refs = {
+      period: filters.selectedPeriod,
+      warehouse: filters.selectedLocation,
+      category: filters.selectedCategory,
+      status: filters.selectedStatus
+    }
+    FILTER_KEYS.forEach((k) => lines.push(out(`  ${pad(k, 10)} ${refs[k].value}`, refs[k].value === 'all' ? 'dim' : 'out')))
+    if (unrecognized.length) lines.push(out(t('palette.nl.ignored', { words: unrecognized.join(' ') }), 'warn'))
+    return lines
+  }
+
   const commands = {
     help: () => [
       out(t('palette.help.title'), 'ok'),
       ...['goto', 'sku', 'lowstock', 'orders', 'restock', 'filter', 'lang', 'clear', 'exit']
         .map((c) => out(`  ${pad(t(`palette.help.usage.${c}`), 22)} ${t(`palette.help.desc.${c}`)}`)),
+      out(t('palette.nl.hint'), 'dim'),
       out(t('palette.help.keys'), 'dim')
     ],
 
@@ -139,7 +157,10 @@ export function useCommandPalette() {
         return [out(t('palette.filter.reset'), 'ok')]
       }
       if (key) {
-        if (!FILTER_KEYS.includes(key)) return [out(t('palette.filter.usage'), 'warn')]
+        if (!FILTER_KEYS.includes(key)) {
+          // `filter tokyo sensors q3` -> treat the rest of the line as plain language
+          return runPlainLanguage([key, ...rest].join(' ')) || [out(t('palette.filter.usage'), 'warn')]
+        }
         const value = rest.join(' ') || 'all'
         refs[key].value = value
         return [out(t('palette.filter.set', { key, value }), 'ok')]
@@ -171,7 +192,11 @@ export function useCommandPalette() {
     const fn = commands[cmd]
     // Bare SKU-looking input (e.g. "PCB-001") is treated as a SKU lookup.
     if (!fn && /^[a-z]{2,4}-\d{2,4}$/i.test(cmd)) return { lines: await commands.sku([cmd]), action: null }
-    if (!fn) return { lines: [out(t('palette.unknown', { cmd: name }), 'err')], action: null }
+    if (!fn) {
+      // Not a command: try it as a plain-language filter ("tokyo electronics last quarter")
+      const nl = runPlainLanguage(input)
+      return { lines: nl || [out(t('palette.unknown', { cmd: name }), 'err')], action: null }
+    }
     try {
       return { lines: await fn(args), action: null }
     } catch (err) {

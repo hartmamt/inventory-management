@@ -205,6 +205,14 @@ export default {
       return allMonthlySpending.value
     })
 
+    // Expand the selected period into its YYYY-MM months: 'Q3-2025' -> 3 months, '2025-03' -> 1
+    const periodMonths = (period) => {
+      const q = /^Q([1-4])-(\d{4})$/.exec(period)
+      if (!q) return [period]
+      const start = (Number(q[1]) - 1) * 3 + 1
+      return [0, 1, 2].map(i => `${q[2]}-${String(start + i).padStart(2, '0')}`)
+    }
+
     // Filtered monthly spending for summary calculations only
     const filteredMonthlySpending = computed(() => {
       if (selectedPeriod.value === 'all') {
@@ -217,8 +225,8 @@ export default {
         '05': 'May', '06': 'Jun', '07': 'Jul', '08': 'Aug',
         '09': 'Sep', '10': 'Oct', '11': 'Nov', '12': 'Dec'
       }
-      const selectedMonth = monthMap[selectedPeriod.value.split('-')[1]]
-      return allMonthlySpending.value.filter(m => m.month === selectedMonth)
+      const selectedMonths = periodMonths(selectedPeriod.value).map(p => monthMap[p.split('-')[1]])
+      return allMonthlySpending.value.filter(m => selectedMonths.includes(m.month))
     })
 
     const categorySpending = computed(() => {
@@ -232,7 +240,7 @@ export default {
       // Filter transactions by selected month
       return allTransactions.value.filter(t => {
         const transactionMonth = new Date(t.date).toISOString().slice(0, 7)
-        return transactionMonth === selectedPeriod.value
+        return periodMonths(selectedPeriod.value).includes(transactionMonth)
       })
     })
 
@@ -270,7 +278,7 @@ export default {
       // Filter orders by selected month
       return allOrders.value.filter(order => {
         const orderMonth = new Date(order.order_date).toISOString().slice(0, 7)
-        return orderMonth === selectedPeriod.value
+        return periodMonths(selectedPeriod.value).includes(orderMonth)
       })
     })
 

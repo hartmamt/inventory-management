@@ -72,6 +72,32 @@ export default {
       unitsShort: '単位不足',
       days: '日'
     },
+    attention: {
+      title: '要対応',
+      viewAll: 'すべて表示',
+      empty: '現在、対応が必要な項目はありません。',
+      showingTop: '{total}件中、重要度の高い上位{shown}件を表示',
+      types: {
+        lowStock: '在庫不足',
+        overdue: '納期遅延',
+        spike: '需要急増'
+      },
+      severity: {
+        critical: '緊急',
+        high: '高',
+        medium: '中'
+      },
+      reasons: {
+        lowStock: '在庫{onHand}個（発注点{reorder}個）',
+        overdue: '納品予定日から{days}日超過（{status}）',
+        spike: '需要予測が{pct}%増加（{current}→{forecast}個）'
+      },
+      actions: {
+        restock: '補充する',
+        viewOrder: '注文を確認',
+        planDemand: '需要を確認'
+      }
+    },
     topProducts: {
       title: '収益別トップ製品',
       sku: 'SKU',
@@ -260,7 +286,17 @@ export default {
     category: 'カテゴリ',
     orderStatus: '注文ステータス',
     all: 'すべて',
-    allMonths: 'すべての月'
+    allMonths: 'すべての月',
+    quarters: { q1: '2025年 第1四半期', q2: '2025年 第2四半期', q3: '2025年 第3四半期', q4: '2025年 第4四半期' },
+    nl: {
+      placeholder: '例:「東京 回路基板 前四半期」',
+      label: '自然な言葉で絞り込み',
+      understood: '解釈',
+      notUnderstood: '不明',
+      nothing: 'フィルターを認識できませんでした。倉庫、カテゴリ、ステータス、期間を入力してください。',
+      removeChip: '{label} のフィルターを解除',
+      clear: 'クリア'
+    }
   },
 
   // Statuses
@@ -523,6 +559,11 @@ export default {
   }
   ,
   palette: {
+    nl: {
+      applied: '自然言語からフィルターを設定しました:',
+      ignored: '無視: {words}',
+      hint: '自然な言葉でも使えます。例: 東京 回路基板 前四半期'
+    },
     title: 'カタリスト端末 v1.0',
     boot: 'help でコマンド一覧。Esc で閉じる。',
     prompt: '>',

@@ -72,6 +72,32 @@ export default {
       unitsShort: 'units short',
       days: 'days'
     },
+    attention: {
+      title: 'Needs attention',
+      viewAll: 'View all',
+      empty: 'Nothing needs attention right now.',
+      showingTop: 'Showing top {shown} of {total} items, sorted by severity',
+      types: {
+        lowStock: 'Low stock',
+        overdue: 'Overdue',
+        spike: 'Demand spike'
+      },
+      severity: {
+        critical: 'Critical',
+        high: 'High',
+        medium: 'Medium'
+      },
+      reasons: {
+        lowStock: '{onHand} on hand, reorder point {reorder}',
+        overdue: '{days} days past expected delivery ({status})',
+        spike: 'Forecast up {pct}% ({current} to {forecast} units)'
+      },
+      actions: {
+        restock: 'Restock',
+        viewOrder: 'View orders',
+        planDemand: 'Review demand'
+      }
+    },
     topProducts: {
       title: 'Top products by revenue',
       sku: 'SKU',
@@ -260,7 +286,17 @@ export default {
     category: 'Category',
     orderStatus: 'Order status',
     all: 'All',
-    allMonths: 'All months'
+    allMonths: 'All months',
+    quarters: { q1: 'Q1 2025', q2: 'Q2 2025', q3: 'Q3 2025', q4: 'Q4 2025' },
+    nl: {
+      placeholder: 'Try "Tokyo electronics last quarter"',
+      label: 'Filter in plain language',
+      understood: 'Understood',
+      notUnderstood: 'Not understood',
+      nothing: 'No filters recognised. Try a warehouse, category, status or period.',
+      removeChip: 'Remove {label} filter',
+      clear: 'Clear'
+    }
   },
 
   // Statuses
@@ -465,6 +501,11 @@ export default {
   }
   ,
   palette: {
+    nl: {
+      applied: 'Filters set from plain language:',
+      ignored: 'Ignored: {words}',
+      hint: 'Plain language also works, e.g. tokyo electronics last quarter'
+    },
     title: 'CATALYST TERMINAL v1.0',
     boot: 'Type help for commands. Esc to close.',
     prompt: '>',
