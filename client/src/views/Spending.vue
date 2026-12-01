@@ -5,7 +5,7 @@
       <p>{{ t('finance.description') }}</p>
     </div>
 
-    <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
+    <SkeletonLoader v-if="loading" variant="dashboard" :label="t('common.loading')" />
     <div v-else-if="error" class="error">{{ error }}</div>
     <div v-else class="page-stack">
       <!-- Revenue & financial KPIs -->
@@ -169,6 +169,7 @@
 </template>
 
 <script>
+import SkeletonLoader from '../components/SkeletonLoader.vue'
 import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
@@ -179,6 +180,7 @@ import CostDetailModal from '../components/CostDetailModal.vue'
 export default {
   name: 'Spending',
   components: {
+    SkeletonLoader,
     CostDetailModal
   },
   setup() {

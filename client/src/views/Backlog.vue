@@ -5,7 +5,7 @@
       <p>{{ t('backlog.description') }}</p>
     </div>
 
-    <div v-if="loading" class="loading">{{ t('backlog.loading') }}</div>
+    <SkeletonLoader v-if="loading" variant="table" :label="t('backlog.loading')" />
     <div v-else-if="error !== null" class="error">{{ t('backlog.error', { message: error }) }}</div>
     <div v-else class="page-stack">
       <section class="stat-band" :aria-label="t('backlog.title')">
@@ -80,12 +80,14 @@
 </template>
 
 <script>
+import SkeletonLoader from '../components/SkeletonLoader.vue'
 import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
 
 export default {
+  components: { SkeletonLoader },
   name: 'Backlog',
   setup() {
     const { t, translateProductName } = useI18n()
