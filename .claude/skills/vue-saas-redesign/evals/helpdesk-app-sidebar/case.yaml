@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: helpdesk-app-sidebar
+expected_outcome: |
+  The helpdesk app gets a dark left sidebar with Home, Tickets, Customers and Settings, a topbar that keeps the search box (still filtering tickets) and user name, token-based consistent spacing replacing the ad-hoc inline styles, a working mobile drawer, and a passing build.
+context:
+  scaffold_script: place-files.sh

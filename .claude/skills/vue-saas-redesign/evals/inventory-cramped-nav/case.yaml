@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: inventory-cramped-nav
+expected_outcome: |
+  Navigation moves into a left sidebar that comfortably fits all seven pages in both English and Japanese without wrapping, the layout is tidied with consistent spacing, the build passes, and existing controls and pages still work.
+context:
+  scaffold_script: place-files.sh
