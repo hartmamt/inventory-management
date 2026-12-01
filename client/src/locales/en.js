@@ -18,7 +18,9 @@ export default {
       main: 'Main',
       sidebar: 'Sidebar',
       openMenu: 'Open navigation',
-      closeMenu: 'Close navigation'
+      closeMenu: 'Close navigation',
+      collapseSidebar: 'Collapse sidebar',
+      expandSidebar: 'Expand sidebar'
     }
   },
 

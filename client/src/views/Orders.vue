@@ -251,10 +251,13 @@ export default {
 /* Fixed table layout keeps columns from shifting when an items row expands */
 .orders-table {
   table-layout: fixed;
-  min-width: 960px;
+  /* Sum of the column widths below; any narrower and fixed layout squeezes the
+     columns, wrapping order numbers. The container scrolls instead. */
+  min-width: 1088px;
 }
 
-.col-order-number { width: 140px; }
+/* Order numbers are single tokens; never break them across lines */
+.col-order-number { width: 140px; white-space: nowrap; }
 .col-customer { width: 200px; }
 .col-items { width: 220px; }
 .col-status { width: 128px; }

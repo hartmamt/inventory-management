@@ -18,7 +18,9 @@ export default {
       main: 'メイン',
       sidebar: 'サイドバー',
       openMenu: 'ナビゲーションを開く',
-      closeMenu: 'ナビゲーションを閉じる'
+      closeMenu: 'ナビゲーションを閉じる',
+      collapseSidebar: 'サイドバーを折りたたむ',
+      expandSidebar: 'サイドバーを展開'
     }
   },
 

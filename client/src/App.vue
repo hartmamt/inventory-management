@@ -1,6 +1,11 @@
 <template>
-  <div class="app-shell" :class="{ 'sidebar-open': sidebarOpen }">
-    <AppSidebar :open="sidebarOpen" @close="sidebarOpen = false" />
+  <div class="app-shell" :class="{ 'sidebar-open': sidebarOpen, 'sidebar-collapsed': sidebarCollapsed }">
+    <AppSidebar
+      :open="sidebarOpen"
+      :collapsed="sidebarCollapsed"
+      @close="sidebarOpen = false"
+      @toggle-collapse="toggleSidebarCollapsed"
+    />
 
     <div class="app-main">
       <header class="app-topbar">
@@ -64,6 +69,7 @@ import ProfileDetailsModal from './components/ProfileDetailsModal.vue'
 import TasksModal from './components/TasksModal.vue'
 import LanguageSwitcher from './components/LanguageSwitcher.vue'
 import AppSidebar, { NAV_ITEMS, NAV_SECTIONS } from './components/AppSidebar.vue'
+import { useSidebarCollapse } from './composables/useSidebarCollapse'
 
 export default {
   name: 'App',
@@ -85,6 +91,9 @@ export default {
 
     // Mobile navigation drawer (below 900px the sidebar is off-canvas)
     const sidebarOpen = ref(false)
+
+    // Icon-rail mode for widths above the drawer breakpoint (see composable)
+    const { collapsed: sidebarCollapsed, toggleCollapsed: toggleSidebarCollapsed } = useSidebarCollapse()
 
     // Topbar title comes from the same nav array the sidebar renders
     const currentNav = computed(() => NAV_ITEMS.find(item => item.to === route.path) || null)
@@ -171,6 +180,8 @@ export default {
     return {
       t,
       sidebarOpen,
+      sidebarCollapsed,
+      toggleSidebarCollapsed,
       currentNav,
       currentSectionKey,
       showProfileDetails,
@@ -186,10 +197,24 @@ export default {
 
 <style>
 /* Shell layout. Tokens and shared classes live in src/styles/. */
+/*
+ * The sidebar column tracks --sidebar-current-width, which the collapsed rail
+ * shrinks to 64px; AppSidebar reads the same variable so both animate together.
+ */
 .app-shell {
+  --sidebar-current-width: var(--sidebar-width);
   display: grid;
-  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  grid-template-columns: var(--sidebar-current-width) minmax(0, 1fr);
   min-height: 100vh;
+  transition: grid-template-columns 200ms ease;
+}
+
+.app-shell.sidebar-collapsed {
+  --sidebar-current-width: var(--sidebar-collapsed-width);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell { transition: none; }
 }
 
 .app-main {
@@ -277,7 +302,10 @@ export default {
 }
 
 @media (max-width: 900px) {
-  .app-shell {
+  /* Drawer mode: the sidebar leaves the grid and always uses its full width */
+  .app-shell,
+  .app-shell.sidebar-collapsed {
+    --sidebar-current-width: var(--sidebar-width);
     grid-template-columns: minmax(0, 1fr);
   }
 

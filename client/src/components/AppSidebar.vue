@@ -1,7 +1,7 @@
 <template>
-  <aside class="app-sidebar" :class="{ open }" :aria-label="t('nav.aria.sidebar')">
+  <aside class="app-sidebar" :class="{ open, 'is-collapsed': collapsed }" :aria-label="t('nav.aria.sidebar')">
     <div class="sidebar-brand">
-      <div class="brand-mark" aria-hidden="true">{{ brandInitial }}</div>
+      <div class="brand-mark" :title="collapsed ? t('nav.companyName') : null" aria-hidden="true">{{ brandInitial }}</div>
       <div class="brand-text">
         <span class="brand-name">{{ t('nav.companyName') }}</span>
         <span class="brand-subtitle">{{ t('nav.subtitle') }}</span>
@@ -18,6 +18,7 @@
 
     <nav class="sidebar-nav" :aria-label="t('nav.aria.main')">
       <div v-for="section in sections" :key="section.key" class="nav-section">
+        <!-- In the icon rail this label is visually hidden (a divider stands in) but stays readable to screen readers -->
         <div class="nav-section-label">{{ t(section.labelKey) }}</div>
         <router-link
           v-for="item in section.items"
@@ -28,10 +29,29 @@
           :active-class="item.exact ? '' : 'is-active'"
         >
           <span class="nav-icon" aria-hidden="true" v-html="item.icon" />
+          <!-- Doubles as the hover/focus tooltip in the collapsed rail, so the link keeps its accessible name -->
           <span class="nav-label">{{ t(item.labelKey) }}</span>
         </router-link>
       </div>
     </nav>
+
+    <!-- Collapse toggle: only meaningful above the drawer breakpoint (hidden in the drawer) -->
+    <div class="sidebar-footer">
+      <button
+        class="collapse-toggle"
+        type="button"
+        :aria-expanded="collapsed ? 'false' : 'true'"
+        :aria-label="collapsed ? t('nav.aria.expandSidebar') : t('nav.aria.collapseSidebar')"
+        @click="$emit('toggle-collapse')"
+      >
+        <svg class="collapse-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <path d="M9 4v16" />
+          <path class="collapse-chevron" d="M15.5 10l-2 2 2 2" />
+        </svg>
+        <span class="nav-label collapse-label" aria-hidden="true">{{ collapsed ? t('nav.aria.expandSidebar') : t('nav.aria.collapseSidebar') }}</span>
+      </button>
+    </div>
   </aside>
 </template>
 
@@ -75,9 +95,11 @@ export const NAV_SECTIONS = {
 export default {
   name: 'AppSidebar',
   props: {
-    open: { type: Boolean, default: false }
+    open: { type: Boolean, default: false },
+    // Icon-rail mode; App.vue only sets it above the 900px drawer breakpoint
+    collapsed: { type: Boolean, default: false }
   },
-  emits: ['close'],
+  emits: ['close', 'toggle-collapse'],
   setup() {
     const { t } = useI18n()
 
@@ -103,12 +125,14 @@ export default {
   position: sticky;
   top: 0;
   height: 100vh;
-  width: var(--sidebar-width);
+  /* Inherits --sidebar-current-width from .app-shell so it animates with the grid column */
+  width: var(--sidebar-current-width, var(--sidebar-width));
   display: flex;
   flex-direction: column;
   background: var(--sidebar-bg);
   color: var(--sidebar-text);
   z-index: 40;
+  transition: width 200ms ease;
 }
 
 .sidebar-brand {
@@ -249,6 +273,127 @@ export default {
   text-overflow: ellipsis;
 }
 
+/* ---------- Footer / collapse toggle ---------- */
+.sidebar-footer {
+  padding: var(--space-3);
+  border-top: 1px solid var(--sidebar-border);
+}
+
+.collapse-toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  height: 36px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--sidebar-text);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+}
+
+.collapse-toggle:hover {
+  background: var(--sidebar-item-hover);
+  color: #e2e8f0;
+}
+
+.collapse-toggle:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--color-accent);
+}
+
+.collapse-icon {
+  flex-shrink: 0;
+}
+
+.collapse-chevron {
+  transform-origin: 14.5px 12px;
+  transition: transform 200ms ease;
+}
+
+/* ---------- Collapsed icon rail (desktop/medium only; the drawer ignores it) ---------- */
+@media (min-width: 901px) {
+  .app-sidebar.is-collapsed .sidebar-brand {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .app-sidebar.is-collapsed .brand-text {
+    display: none;
+  }
+
+  /* Tooltips extend past the 64px rail, so the nav can't clip overflow here */
+  .app-sidebar.is-collapsed .sidebar-nav {
+    overflow: visible;
+  }
+
+  /* Keep the section label for screen readers, replace it visually with a divider */
+  .app-sidebar.is-collapsed .nav-section-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .app-sidebar.is-collapsed .nav-section + .nav-section {
+    margin-top: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--sidebar-border);
+  }
+
+  .app-sidebar.is-collapsed .nav-item,
+  .app-sidebar.is-collapsed .collapse-toggle {
+    justify-content: center;
+    padding: 0;
+    gap: 0;
+  }
+
+  /* Chevron flips to point outward when the rail can be expanded */
+  .app-sidebar.is-collapsed .collapse-chevron {
+    transform: scaleX(-1);
+  }
+
+  /*
+   * The label becomes a tooltip to the right of the rail. It stays in the DOM
+   * (opacity, not display:none) so it is still the link's accessible name.
+   */
+  .app-sidebar.is-collapsed .nav-label {
+    position: absolute;
+    left: calc(100% + var(--space-3));
+    top: 50%;
+    transform: translate(-4px, -50%);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    background: var(--color-text);
+    color: #fff;
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+    box-shadow: var(--shadow-menu);
+    opacity: 0;
+    pointer-events: none;
+    overflow: visible;
+    text-overflow: clip;
+    z-index: 70;
+    transition: opacity var(--transition), transform var(--transition);
+  }
+
+  .app-sidebar.is-collapsed .nav-item:hover .nav-label,
+  .app-sidebar.is-collapsed .nav-item:focus-visible .nav-label,
+  .app-sidebar.is-collapsed .collapse-toggle:hover .nav-label,
+  .app-sidebar.is-collapsed .collapse-toggle:focus-visible .nav-label {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+}
+
 @media (max-width: 900px) {
   .app-sidebar {
     position: fixed;
@@ -269,9 +414,15 @@ export default {
   .sidebar-close {
     display: inline-flex;
   }
+  /* The drawer always shows full labels, so there is nothing to collapse */
+  .sidebar-footer {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-sidebar { transition: none; }
+  .app-sidebar,
+  .collapse-chevron,
+  .nav-label { transition: none !important; }
 }
 </style>
