@@ -54,6 +54,8 @@
       @delete-task="deleteTask"
       @toggle-task="toggleTask"
     />
+
+    <CommandPalette />
   </div>
 </template>
 
@@ -68,6 +70,7 @@ import ProfileMenu from './components/ProfileMenu.vue'
 import ProfileDetailsModal from './components/ProfileDetailsModal.vue'
 import TasksModal from './components/TasksModal.vue'
 import LanguageSwitcher from './components/LanguageSwitcher.vue'
+import CommandPalette from './components/CommandPalette.vue'
 import AppSidebar, { NAV_ITEMS, NAV_SECTIONS } from './components/AppSidebar.vue'
 import { useSidebarCollapse } from './composables/useSidebarCollapse'
 
@@ -79,7 +82,8 @@ export default {
     ProfileDetailsModal,
     TasksModal,
     LanguageSwitcher,
-    AppSidebar
+    AppSidebar,
+    CommandPalette
   },
   setup() {
     const { currentUser } = useAuth()
