@@ -260,7 +260,17 @@ export default {
     category: 'カテゴリ',
     orderStatus: '注文ステータス',
     all: 'すべて',
-    allMonths: 'すべての月'
+    allMonths: 'すべての月',
+    quarters: { q1: '2025年 第1四半期', q2: '2025年 第2四半期', q3: '2025年 第3四半期', q4: '2025年 第4四半期' },
+    nl: {
+      placeholder: '例:「東京 回路基板 前四半期」',
+      label: '自然な言葉で絞り込み',
+      understood: '解釈',
+      notUnderstood: '不明',
+      nothing: 'フィルターを認識できませんでした。倉庫、カテゴリ、ステータス、期間を入力してください。',
+      removeChip: '{label} のフィルターを解除',
+      clear: 'クリア'
+    }
   },
 
   // Statuses
@@ -523,6 +533,11 @@ export default {
   }
   ,
   palette: {
+    nl: {
+      applied: '自然言語からフィルターを設定しました:',
+      ignored: '無視: {words}',
+      hint: '自然な言葉でも使えます。例: 東京 回路基板 前四半期'
+    },
     title: 'カタリスト端末 v1.0',
     boot: 'help でコマンド一覧。Esc で閉じる。',
     prompt: '>',

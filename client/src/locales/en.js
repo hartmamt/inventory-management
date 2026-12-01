@@ -260,7 +260,17 @@ export default {
     category: 'Category',
     orderStatus: 'Order status',
     all: 'All',
-    allMonths: 'All months'
+    allMonths: 'All months',
+    quarters: { q1: 'Q1 2025', q2: 'Q2 2025', q3: 'Q3 2025', q4: 'Q4 2025' },
+    nl: {
+      placeholder: 'Try "Tokyo electronics last quarter"',
+      label: 'Filter in plain language',
+      understood: 'Understood',
+      notUnderstood: 'Not understood',
+      nothing: 'No filters recognised. Try a warehouse, category, status or period.',
+      removeChip: 'Remove {label} filter',
+      clear: 'Clear'
+    }
   },
 
   // Statuses
@@ -465,6 +475,11 @@ export default {
   }
   ,
   palette: {
+    nl: {
+      applied: 'Filters set from plain language:',
+      ignored: 'Ignored: {words}',
+      hint: 'Plain language also works, e.g. tokyo electronics last quarter'
+    },
     title: 'CATALYST TERMINAL v1.0',
     boot: 'Type help for commands. Esc to close.',
     prompt: '>',
