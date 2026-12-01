@@ -486,4 +486,31 @@ export default {
     'Stellar Components Ltd': 'ステラコンポーネンツ',
     'Dynamic Systems Ltd': 'ダイナミックシステムズ'
   }
+  ,
+  palette: {
+    title: 'カタリスト端末 v1.0',
+    boot: 'help でコマンド一覧。Esc で閉じる。',
+    prompt: '>',
+    inputLabel: 'コマンド',
+    dialogLabel: 'コマンドパレット',
+    unknown: '不明なコマンド: {cmd}。help を入力してください。',
+    error: 'コマンドに失敗しました。APIは起動していますか？',
+    running: '処理中...',
+    more: '  ...他 {n} 件',
+    all: 'すべて',
+    lowFlag: '[在庫少]',
+    help: {
+      title: 'コマンド',
+      keys: 'Tab で補完、上下キーで履歴、Esc で閉じる。',
+      usage: { goto: 'goto <ページ>', sku: 'sku <SKU|文字列>', lowstock: 'lowstock', orders: 'orders <状態>', restock: 'restock <予算>', filter: 'filter [項目 値]', lang: 'lang en|ja', clear: 'clear', exit: 'exit' },
+      desc: { goto: 'ページを開く', sku: 'SKUを検索', lowstock: '発注点以下の品目', orders: '状態別の注文', restock: '予算内の補充計画', filter: 'フィルターの表示・設定', lang: '言語を切り替え', clear: '画面をクリア', exit: '端末を閉じる' }
+    },
+    goto: { usage: '使い方: goto <ページ>', unknown: '{page} というページはありません。', done: '{page} を開きました。' },
+    sku: { usage: '使い方: sku <SKUまたは検索語>', none: '{q} に一致するSKUはありません。', matches: '{n} 件一致:', onHand: '在庫', reorderAt: '発注点', unitCost: '単価' },
+    lowstock: { none: 'すべての在庫が発注点を上回っています。', title: '発注点以下の品目 {n} 件:' },
+    orders: { unknown: '不明な状態: {status}', title: '{status} の注文 {n} 件、合計 {total}' },
+    restock: { usage: '使い方: restock <予算> 例: restock 10000', none: 'その予算で補充できる品目はありません。', title: '{budget} の補充計画:', total: '合計 {total}、残り {left}。', hint: '発注は補充ページで行えます (goto restocking)。' },
+    filter: { title: '現在のフィルター:', usage: 'filter <period|warehouse|category|status> <値>、または filter reset', reset: 'フィルターをリセットしました。', set: '{key} を {value} に設定しました。' },
+    lang: { usage: '使い方: lang en|ja', done: '言語を日本語に設定しました。' }
+  }
 }

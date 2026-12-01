@@ -432,4 +432,31 @@ export default {
     export: 'Export',
     items: 'items'
   }
+  ,
+  palette: {
+    title: 'CATALYST TERMINAL v1.0',
+    boot: 'Type help for commands. Esc to close.',
+    prompt: '>',
+    inputLabel: 'Command',
+    dialogLabel: 'Command palette',
+    unknown: 'Unknown command: {cmd}. Type help.',
+    error: 'Command failed. Is the API running?',
+    running: 'Working...',
+    more: '  ...and {n} more',
+    all: 'all',
+    lowFlag: '[LOW]',
+    help: {
+      title: 'COMMANDS',
+      keys: 'Tab completes, Up/Down recalls history, Esc closes.',
+      usage: { goto: 'goto <page>', sku: 'sku <SKU|text>', lowstock: 'lowstock', orders: 'orders <status>', restock: 'restock <budget>', filter: 'filter [key value]', lang: 'lang en|ja', clear: 'clear', exit: 'exit' },
+      desc: { goto: 'Open a page', sku: 'Look up or search SKUs', lowstock: 'Items at or below reorder point', orders: 'Orders by status', restock: 'Restock plan for a budget', filter: 'Show or set filters', lang: 'Switch language', clear: 'Clear the screen', exit: 'Close the terminal' }
+    },
+    goto: { usage: 'Usage: goto <page>', unknown: 'No page called {page}.', done: 'Opened {page}.' },
+    sku: { usage: 'Usage: sku <SKU or search text>', none: 'No SKU matches {q}.', matches: '{n} match(es):', onHand: 'On hand', reorderAt: 'Reorder at', unitCost: 'Unit cost' },
+    lowstock: { none: 'All stock is above reorder points.', title: '{n} item(s) at or below reorder point:' },
+    orders: { unknown: 'Unknown status: {status}', title: '{n} {status} order(s), {total} total' },
+    restock: { usage: 'Usage: restock <budget>, e.g. restock 10000', none: 'Nothing to restock within that budget.', title: 'Restock plan for {budget}:', total: 'Total {total}, {left} left over.', hint: 'Open the Restocking page (goto restocking) to place the order.' },
+    filter: { title: 'Current filters:', usage: 'filter <period|warehouse|category|status> <value>, or filter reset', reset: 'Filters reset.', set: '{key} set to {value}.' },
+    lang: { usage: 'Usage: lang en|ja', done: 'Language set to English.' }
+  }
 }
