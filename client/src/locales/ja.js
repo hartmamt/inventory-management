@@ -72,6 +72,32 @@ export default {
       unitsShort: '単位不足',
       days: '日'
     },
+    attention: {
+      title: '要対応',
+      viewAll: 'すべて表示',
+      empty: '現在、対応が必要な項目はありません。',
+      showingTop: '{total}件中、重要度の高い上位{shown}件を表示',
+      types: {
+        lowStock: '在庫不足',
+        overdue: '納期遅延',
+        spike: '需要急増'
+      },
+      severity: {
+        critical: '緊急',
+        high: '高',
+        medium: '中'
+      },
+      reasons: {
+        lowStock: '在庫{onHand}個（発注点{reorder}個）',
+        overdue: '納品予定日から{days}日超過（{status}）',
+        spike: '需要予測が{pct}%増加（{current}→{forecast}個）'
+      },
+      actions: {
+        restock: '補充する',
+        viewOrder: '注文を確認',
+        planDemand: '需要を確認'
+      }
+    },
     topProducts: {
       title: '収益別トップ製品',
       sku: 'SKU',

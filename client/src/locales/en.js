@@ -72,6 +72,32 @@ export default {
       unitsShort: 'units short',
       days: 'days'
     },
+    attention: {
+      title: 'Needs attention',
+      viewAll: 'View all',
+      empty: 'Nothing needs attention right now.',
+      showingTop: 'Showing top {shown} of {total} items, sorted by severity',
+      types: {
+        lowStock: 'Low stock',
+        overdue: 'Overdue',
+        spike: 'Demand spike'
+      },
+      severity: {
+        critical: 'Critical',
+        high: 'High',
+        medium: 'Medium'
+      },
+      reasons: {
+        lowStock: '{onHand} on hand, reorder point {reorder}',
+        overdue: '{days} days past expected delivery ({status})',
+        spike: 'Forecast up {pct}% ({current} to {forecast} units)'
+      },
+      actions: {
+        restock: 'Restock',
+        viewOrder: 'View orders',
+        planDemand: 'Review demand'
+      }
+    },
     topProducts: {
       title: 'Top products by revenue',
       sku: 'SKU',
