@@ -418,6 +418,37 @@ export default {
     }
   },
 
+  // Backlog
+  backlog: {
+    title: 'Backlog management',
+    description: 'Track and resolve inventory shortages',
+    loading: 'Loading backlog...',
+    error: 'Failed to load backlog: {message}',
+    empty: 'No backlog items - all orders can be fulfilled!',
+    unitsShort: '{count} units short',
+    daysCount: '{count} days',
+    daysCountOne: '{count} day',
+    stats: {
+      high: 'High priority',
+      medium: 'Medium priority',
+      low: 'Low priority',
+      total: 'Total backlog items'
+    },
+    card: {
+      title: 'Backlog items'
+    },
+    table: {
+      orderId: 'Order ID',
+      sku: 'SKU',
+      itemName: 'Item name',
+      quantityNeeded: 'Quantity needed',
+      quantityAvailable: 'Quantity available',
+      shortage: 'Shortage',
+      daysDelayed: 'Days delayed',
+      priority: 'Priority'
+    }
+  },
+
   // Common
   common: {
     loading: 'Loading...',
