@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: inventory-sidebar-redesign
+expected_outcome: |
+  The inventory app has a dark left sidebar with every page (Overview, Inventory, Orders, Finance, Demand Forecast, Restocking, Reports) in place of the top nav, a topbar holding the language switcher and profile menu, the filter bar still working, a design-token based spacing system applied across views, a mobile drawer, a passing build, and no lost features.
+context:
+  scaffold_script: place-files.sh

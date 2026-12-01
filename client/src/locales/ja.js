@@ -6,8 +6,22 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充発注',
     companyName: '触媒コンポーネンツ',
-    subtitle: '在庫管理システム'
+    subtitle: '在庫管理システム',
+    reports: 'レポート',
+    sections: {
+      operations: '業務',
+      planning: '計画'
+    },
+    aria: {
+      main: 'メイン',
+      sidebar: 'サイドバー',
+      openMenu: 'ナビゲーションを開く',
+      closeMenu: 'ナビゲーションを閉じる',
+      collapseSidebar: 'サイドバーを折りたたむ',
+      expandSidebar: 'サイドバーを展開'
+    }
   },
 
   // Dashboard
@@ -22,7 +36,8 @@ export default {
       revenueYTD: '収益（注文）年初来',
       revenueMTD: '収益（注文）月初来',
       avgProcessingTime: '平均処理時間（日）',
-      goal: '目標'
+      goal: '目標',
+      belowReorderPoint: '発注点以下'
     },
     summary: {
       title: '概要'
@@ -126,6 +141,56 @@ export default {
       status: 'ステータス',
       expectedDelivery: '予定配達日',
       actualDelivery: '実際の配達日'
+    },
+    submitted: {
+      title: '発注済みの補充注文',
+      empty: '発注済みの補充注文はまだありません。',
+      leadTimeDays: '{days}日',
+      table: {
+        orderNumber: '注文番号',
+        submittedDate: '発注日',
+        items: '品目',
+        totalValue: '合計金額',
+        leadTime: 'リードタイム',
+        expectedDelivery: '入荷予定日',
+        status: 'ステータス'
+      }
+    }
+  },
+
+  // Restocking
+  restocking: {
+    title: '補充発注',
+    description: '予算を設定し、需要との差が大きい品目から優先して発注します',
+    budgetTitle: '予算',
+    budgetHint: 'スライダーで調整できます。最大値で現在の需要不足をすべて補えます。',
+    budgetSliderLabel: '補充発注の予算',
+    stats: {
+      budget: '予算',
+      recommendedTotal: '推奨合計額',
+      remainingBudget: '予算残高',
+      itemsToRestock: '補充品目数'
+    },
+    recommendations: '推奨品目',
+    updating: '更新中...',
+    empty: '予算が少ないため、推奨できる品目がありません。予算を増やしてください。',
+    leadTimeDays: '{days}日',
+    placeOrder: '発注する',
+    placingOrder: '発注中...',
+    orderSuccess: '注文 {orderNumber} を発注しました。',
+    orderLeadTime: 'リードタイム: {days}日。入荷予定日: {date}。',
+    viewOrders: '注文一覧で確認',
+    orderFailed: '発注に失敗しました',
+    loadFailed: '補充発注の推奨データを読み込めませんでした',
+    table: {
+      sku: 'SKU',
+      itemName: '品目名',
+      trend: '傾向',
+      supplier: '仕入先',
+      quantity: '数量',
+      unitCost: '単価',
+      lineTotal: '小計',
+      leadTime: 'リードタイム'
     }
   },
 
@@ -204,6 +269,7 @@ export default {
     shipped: '出荷済み',
     processing: '処理中',
     backordered: 'バックオーダー',
+    submitted: '発注済み',
     inStock: '在庫あり',
     lowStock: '在庫僅少',
     adequate: '適量'
@@ -309,6 +375,47 @@ export default {
     english: 'English',
     japanese: '日本語',
     selectLanguage: '言語を選択'
+  },
+
+  // Reports
+  reports: {
+    title: 'パフォーマンスレポート',
+    description: '四半期ごとの業績指標と月次トレンドを確認できます',
+    loading: 'レポートを読み込み中...',
+    error: 'レポートの読み込みに失敗しました。もう一度お試しください。',
+    empty: '現在のフィルター条件に一致するレポートデータはありません。',
+    na: '該当なし',
+    summaryLabel: 'サマリー',
+    monthLabel: '{year}年{month}',
+    kpi: {
+      totalRevenue: '総売上（年初来）',
+      avgMonthlyRevenue: '月平均売上',
+      totalOrders: '総注文数（年初来）',
+      bestQuarter: '最高業績の四半期'
+    },
+    quarterly: {
+      title: '四半期別パフォーマンス',
+      table: {
+        quarter: '四半期',
+        totalOrders: '総注文数',
+        totalRevenue: '総売上',
+        avgOrderValue: '平均注文額',
+        fulfillmentRate: '出荷達成率'
+      }
+    },
+    trend: {
+      title: '月次売上トレンド'
+    },
+    mom: {
+      title: '前月比分析',
+      table: {
+        month: '月',
+        orders: '注文数',
+        revenue: '売上',
+        change: '増減額',
+        growthRate: '成長率'
+      }
+    }
   },
 
   // Common

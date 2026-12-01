@@ -1,0 +1,20 @@
+body { margin: 0; font-family: Arial, sans-serif; background: #eee; color: #222; }
+.header { background: #2c3e50; padding: 10px 15px; display: flex; align-items: center; gap: 18px; }
+.header a { color: #ccc; text-decoration: none; font-size: 15px; }
+.header a.router-link-exact-active { color: white; font-weight: bold; }
+.brand { color: white; font-size: 20px; font-weight: bold; margin-right: 30px; }
+.search { margin-left: auto; padding: 5px 8px; border: none; border-radius: 3px; }
+.user { color: white; font-size: 13px; }
+.page { padding: 25px 30px; }
+h1 { font-size: 26px; margin: 0 0 6px; }
+.box { background: white; padding: 15px; margin-bottom: 18px; border: 1px solid #ddd; }
+.stats { display: flex; gap: 10px; margin-bottom: 20px; }
+.stat { background: white; padding: 12px 20px; flex: 1; border: 1px solid #ddd; }
+.stat b { display: block; font-size: 30px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 7px 9px; border-bottom: 1px solid #ddd; font-size: 14px; }
+.tag { padding: 2px 6px; font-size: 12px; border-radius: 2px; background: #ddd; }
+.tag.High { background: #f8d7da; } .tag.Medium { background: #fff3cd; } .tag.Low { background: #d4edda; }
+button { padding: 6px 14px; background: #2c3e50; color: white; border: 0; cursor: pointer; }
+label { display: block; margin: 12px 0 4px; font-size: 13px; }
+input[type=text], select { padding: 6px; width: 280px; }
